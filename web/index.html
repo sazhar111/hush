@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hush</title>
+<meta name="theme-color" content="#0f2518">
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header>
+  <h1><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 24C4 11 12 4 24 4c0 12-7 20-20 20Z" fill="#8fc47a"/><path d="M4 24 18 10" stroke="#10281a" stroke-width="1.6" fill="none"/></svg>Hush</h1>
+  <nav id="nav">
+    <button data-p="release" class="on">Release</button><button data-p="breathe">Breathe</button><button data-p="relax">Relax</button><button data-p="focus">Focus</button>
+    <button data-p="garden">Garden</button><button data-p="diary">Diary</button><button data-p="shared">Shared</button>
+  </nav>
+  <div class="tools"><button id="sup-b">Need support?</button><button id="mu">Music on</button><label class="vol"><span>Volume</span><input type="range" id="vol" min="0" max="100" value="35" aria-label="Music volume"></label></div>
+</header>
+<main>
+  <section id="release" class="on">
+    <h2>What is on your mind?</h2>
+    <textarea id="txt" maxlength="280" placeholder="Write it down. Then let it go."></textarea>
+    <div class="moods" id="rm" aria-label="Mood"></div>
+    <div class="row">
+      <label>Release as <select id="sty"><option value="star">Star</option><option value="storm">Storm</option><option value="little">Little Star</option><option value="none">Save only</option></select></label><label>Length <select id="min"><option value="1" selected>1 min</option><option value="2">2 min</option><option value="3">3 min</option></select></label>
+      <label><input type="checkbox" id="keep" checked> Keep in diary</label>
+      <label><input type="checkbox" id="shr"> Share anonymously</label>
+    </div>
+    <button class="main" id="go">Release</button>
+    <p id="msg" class="mu"></p>
+  </section>
+
+  <section id="breathe">
+    <h2>Slow your breathing</h2>
+    <div class="row"><select id="pat"></select>
+      <select id="dur"><option value="1" selected>1 minute</option><option value="3">3 minutes</option><option value="5">5 minutes</option></select>
+      <label><input type="checkbox" id="snd" checked> Breath sound</label></div>
+    <div id="stage"><div id="ring"></div><div id="lab"><b id="bl">Ready</b><span id="bc"></span></div></div>
+    <button class="main" id="bb">Begin</button>
+  </section>
+
+  <section id="relax">
+    <h2>Relax</h2>
+    <div class="moods" id="rx"><button data-r="bub">Bubbles</button><button data-r="carve">Wood carving</button><button data-r="draw">Draw</button><button data-r="nat">Nature</button><button data-r="slp">Sleep</button></div>
+    <div id="rbox"><canvas id="cv" width="680" height="440"></canvas><canvas id="cv2" width="680" height="440"></canvas><video id="vid" playsinline controls></video></div>
+    <div id="slp" hidden>
+      <p class="mu">Mix your own night sounds. When the timer ends they fade out slowly.</p>
+      <div class="moods" id="sp"><button data-pre="rain">Gentle rain</button><button data-pre="forest">Forest night</button><button data-pre="river">By the river</button><button data-pre="storm">Distant storm</button></div>
+      <div class="mix">
+        <label><span>Rain</span><input type="range" id="v-rain" min="0" max="100" value="0" aria-label="Rain volume"></label>
+        <label><span>River</span><input type="range" id="v-river" min="0" max="100" value="0" aria-label="River volume"></label>
+        <label><span>Forest</span><input type="range" id="v-forest" min="0" max="100" value="0" aria-label="Forest volume"></label>
+        <label><span>Thunder</span><input type="range" id="v-thunder" min="0" max="100" value="0" aria-label="Thunder volume"></label>
+      </div>
+      <div class="row"><label>Sleep timer <select id="s-timer"><option value="0">Off</option><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select></label><span id="s-left" class="mu"></span></div>
+      <div class="row"><button class="main" id="s-go">Start</button><button class="ghost" id="s-dim">Dim screen</button></div>
+    </div>
+    <div id="tools" class="row"></div><p id="rmsg" class="mu"></p>
+  </section>
+
+  <section id="focus">
+    <h2>Focus</h2>
+    <p class="mu">Plant a tree and put your phone down. The tree grows while you stay. If you leave, it withers.</p>
+    <div class="row">
+      <label>Time <select id="f-min"><option value="15">15 min</option><option value="25" selected>25 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label>
+      <label>Tree <select id="f-tree"><option value="oak">Oak</option><option value="pine">Pine</option><option value="cherry">Cherry blossom</option></select></label>
+      <label>Sound <select id="f-snd"><option value="forest">Forest</option><option value="rain">Rain</option><option value="river">River</option><option value="mix">Rain and forest</option><option value="none">Silence</option></select></label>
+    </div>
+    <button class="main" id="f-go">Plant and focus</button>
+    <p class="mu" id="f-note"></p>
+    <div id="f-stats"></div>
+  </section>
+
+  <section id="garden">
+    <h2>Your garden</h2>
+    <p class="mu" id="gsum"></p>
+    <canvas id="gcv" width="680" height="440" aria-label="Your thought garden"></canvas>
+    <div id="gcard"></div>
+    <p class="mu"><button class="link" id="gsmp">Plant a sample garden</button> <button class="link" id="gclr">Clear garden</button></p>
+  </section>
+
+  <section id="diary">
+    <h2>Your diary</h2>
+    <div class="moods" id="dv"><button data-v="list" class="on">Entries</button><button data-v="ins">Insights</button></div>
+    <div id="dlist"><p class="mu">Stored only on this device. <button class="link" id="clr">Delete all entries</button></p><div id="dl"></div></div>
+    <div id="ins" hidden></div>
+  </section>
+
+  <section id="shared">
+    <h2>Shared thoughts</h2>
+    <p class="mu">Anonymous thoughts from other people. Tap Me too if one sounds familiar.</p>
+    <canvas id="river" width="680" height="520"></canvas><div id="pick"></div>
+  </section>
+</main>
+<div id="sc"><canvas id="sky"></canvas><p id="cap"></p><div id="stg"></div><button id="exit">End</button></div>
+<div id="fo" hidden>
+  <canvas id="fcv"></canvas>
+  <div id="fo-top"><p id="fo-t">25:00</p><p id="fo-m">Stay with it. Your tree is growing.</p></div>
+  <div id="fo-res" hidden><h3 id="fo-rt"></h3><p id="fo-rd" class="mu"></p><div class="row"><button class="main" id="fo-ok">Done</button><button class="ghost" id="fo-gd">See garden</button></div></div>
+  <div id="fo-bot"><button class="link" id="fo-sup">Need support?</button><button class="link" id="fo-quit">Give up</button></div>
+</div>
+<div id="dim" hidden><p id="dim-t"></p><p id="dim-h">Tap anywhere to wake the screen</p></div>
+<dialog id="fq"><p>Leave early? Your tree will wither.</p><p class="mu">To confirm, type <b id="fq-ph"></b></p><input id="fq-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the phrase to leave"><div class="row"><button class="ghost" id="fq-no">Keep growing</button><button class="main" id="fq-yes" disabled>Leave</button></div></dialog>
+<dialog id="sup"><p id="sup-t"></p><button class="main" id="sup-x">Close</button></dialog>
+<script src="js/sound.js"></script><script src="js/app.js"></script><script src="js/little-star-data.js"></script><script src="js/scenes.js"></script><script src="js/relax.js"></script><script src="js/sleep.js"></script><script src="js/garden.js"></script><script src="js/focus.js"></script>
+</body></html>

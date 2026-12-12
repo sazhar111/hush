@@ -1,0 +1,14 @@
+# build output and local files
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
+.env
+backend/.venv/
