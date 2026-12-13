@@ -35,6 +35,14 @@ class MainActivity : Activity() {
     private var customCallback: WebChromeClient.CustomViewCallback? = null
     private var keepAlive = false   // true while the Sleep sounds are playing, so audio survives a screen-off
 
+    private var keepScreenOn = false
+
+    private fun applyKeepScreenOn() {
+        web.keepScreenOn = keepScreenOn
+        if (keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,6 +128,13 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        applyKeepScreenOn()
+    }
+
+    // screen pinning shows system messages over the app: set the flag again once Hush is back in front
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyKeepScreenOn()
     }
 
     override fun onDestroy() {
@@ -134,12 +149,12 @@ class MainActivity : Activity() {
     /** Native features the page can call as window.HushApp.xxx(...). */
     inner class Bridge {
 
-        /** Sleep mode: keep the screen on while it is dimmed. */
+        /** Focus mode and Sleep mode: stop the screen from auto-locking. */
         @JavascriptInterface
         fun keepAwake(on: Boolean) {
             runOnUiThread {
-                if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                keepScreenOn = on
+                applyKeepScreenOn()
             }
         }
 
