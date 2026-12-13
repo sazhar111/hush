@@ -62,7 +62,8 @@ dialog::backdrop{background:#000a}
 #rbox{position:relative;width:100%;aspect-ratio:680/440;background:#173626;border:1px solid var(--line);border-radius:20px;overflow:hidden}
 #rbox canvas,#rbox video{position:absolute;inset:0;width:100%;height:100%;touch-action:none;object-fit:cover}
 #vid{display:none}
-#rbox.nat{width:min(100%,calc(78vh*.5625));aspect-ratio:9/16;margin:0 auto} /* tall, phone-shaped player for the vertical videos */
+#rbox.nat{width:min(100%,calc((100vh - 96px)*.5625));aspect-ratio:9/16;margin:0 auto;scroll-margin-top:12px} /* tall player for the vertical videos: the whole frame fits above the bottom menu */
+#rbox video{touch-action:pan-y} /* a swipe that starts on the video scrolls the page */
 .sw{width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:50%;cursor:pointer}
 #river{display:block;width:100%;height:auto;aspect-ratio:680/520;border:1px solid var(--line);border-radius:20px;cursor:pointer}
 @media(max-width:760px){

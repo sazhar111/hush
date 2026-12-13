@@ -8,7 +8,7 @@ $$('#rx button').forEach(b=>b.onclick=()=>setMode(b.dataset.r));
 function setMode(m){mode=m;cancelAnimationFrame(rraf);vid.pause();$$('#rx button').forEach(b=>b.classList.toggle('on',b.dataset.r===m));
  const n=m==='nat',sl=m==='slp';$('#rbox').classList.toggle('nat',n);$('#rbox').hidden=sl;$('#slp').hidden=!sl;natureOn=n;sync();cv.style.display=cv2.style.display=n?'none':'block';vid.style.display=n?'block':'none';
  cv2.onpointerdown=cv2.onpointermove=cv2.onpointerup=null;c1.clearRect(0,0,Wd,Hd);c2.clearRect(0,0,Wd,Hd);$('#tools').innerHTML='';$('#tools').onclick=null;$('#rmsg').textContent='';
- ({bub:bubbles,carve:carve,draw:draw,nat:nature,slp:sleepOpen})[m]()}
+ ({bub:bubbles,carve:carve,draw:draw,nat:nature,slp:sleepOpen})[m]();if(n)$('#rbox').scrollIntoView({behavior:'smooth'})} /* Nature: bring the whole player into view */
 
 function bubbles(){const B=[],pt=[],rg=[];$('#rmsg').textContent='Tap or drag across the bubbles to pop them.';
  const kill=(x,y)=>B.forEach(b=>{if(!b.dead&&Math.hypot(b.x-x,b.y-y)<b.r){b.dead=1;pop();rg.push({x:b.x,y:b.y,r:b.r,l:1});

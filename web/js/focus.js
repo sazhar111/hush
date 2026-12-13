@@ -9,7 +9,12 @@ const FQ='i quit',FGRACE=15, /* the quit phrase, and the seconds you may be away
  fFmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},
  fMin=m=>m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min',
  FC=$('#fcv'),FCX=FC.getContext('2d');
-let FOC={on:0,p:0,start:0,total:0,tree:'oak',snd:'forest',away:0,raf:0,aud:[],rain:null,rv:0,wither:0,ok:0,pinHint:0},fLast=0;
+let FOC={on:0,p:0,start:0,total:0,tree:'oak',snd:'forest',away:0,raf:0,aud:[],rain:null,rv:0,wither:0,ok:0,pinHint:0},fLast=0,fTimer=0,fChimes=[],fLock=null;
+/* browsers: ask for the screen to stay on (the app does this through HushApp.keepAwake) */
+function fWake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(l=>{if(FOC.on)fLock=l;else l.release().catch(()=>{})}).catch(()=>{})}
+/* finished: the bell rings four times, until Done is tapped */
+function fChime(){bell(.35);fChimes=[1,2,3].map(n=>setTimeout(()=>bell(.35),n*2500))}
+function fHush(){fChimes.forEach(clearTimeout);fChimes=[]}
 
 function focusOpen(){const L=ld('hush_focus',[]),ok=L.filter(x=>x.ok),mins=ok.reduce((a,x)=>a+x.mins,0),today=ok.filter(x=>new Date(x.ts).toDateString()===new Date().toDateString()).reduce((a,x)=>a+x.mins,0);
  $('#f-note').textContent=window.HushApp?'On Android the phone is pinned to Hush while you focus. If Android asks, choose Got it. For a full lock, turn on Screen pinning in Settings, Security.':'In a browser Hush cannot lock your device. Leaving this page for more than '+FGRACE+' seconds withers the tree.';
@@ -30,6 +35,7 @@ function fStart(){if(FOC.on)return;if(SL.on)slStop(); /* Sleep sounds would over
  focusOn=1;sync();$('#fo').hidden=false;$('#fo-res').hidden=true;$('#fo-top').hidden=false;$('#fo-bot').hidden=false;fSize();fSound();
  if(window.HushApp){HushApp.startPin();HushApp.keepAwake(true);HushApp.keepAlive(true)}
  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+ fWake();clearTimeout(fTimer);fTimer=setTimeout(()=>fEnd(true),FOC.total); /* finishes on time even if no frames are being drawn */
  cancelAnimationFrame(FOC.raf);FOC.raf=requestAnimationFrame(fFrame)}
 function fFrame(now){FOC.raf=requestAnimationFrame(fFrame);if(now-fLast<33)return;fLast=now;
  const el=Date.now()-FOC.start;if(FOC.on&&el>=FOC.total){fEnd(true);return}
@@ -37,15 +43,15 @@ function fFrame(now){FOC.raf=requestAnimationFrame(fFrame);if(now-fLast<33)retur
   $('#fo-m').textContent=Date.now()<FOC.pinHint&&window.HushApp&&HushApp.pinState&&HushApp.pinState()===0&&el>2500?'Tip: turn on Screen pinning in Android Settings for a full lock.':FMSG[Math.floor(el/25000)%FMSG.length];
   fVol(Math.min(1,el/3000,left/4000))} /* sounds fade in over 3 s and out over the last 4 s */
  const wk=FOC.wither?fEase((Date.now()-FOC.wither)/2500):0;fDraw(FCX,FC.width,FC.height,FOC.tree,FOC.p,now/1000,wk,FOC.ok,FOC.snd==='rain'||FOC.snd==='mix')}
-function fRelease(){if(window.HushApp){HushApp.stopPin();HushApp.keepAwake(false);HushApp.keepAlive(false)}if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
+function fRelease(){clearTimeout(fTimer);if(fLock){fLock.release().catch(()=>{});fLock=null}if(window.HushApp){HushApp.stopPin();HushApp.keepAwake(false);HushApp.keepAlive(false)}if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
 function fEnd(ok,why){if(!FOC.on)return;FOC.on=0;FOC.ok=ok?1:0;const el=Math.min(FOC.total,Date.now()-FOC.start),mins=ok?Math.round(FOC.total/6e4):Math.floor(el/6e4);
  if(ok)FOC.p=1;else FOC.wither=Date.now();fSilence();fRelease();if($('#fq').open)$('#fq').close();
  if(ok||el>=10000){const id=Date.now();sv('hush_focus',[...ld('hush_focus',[]),{ts:id,mins,tree:FOC.tree,ok:FOC.ok}].slice(-200));sv('hush_garden',[...ld('hush_garden',[]),{id,m:'Focus',ts:id,tree:FOC.tree,ok:FOC.ok,mins}].slice(-300))} /* grown and withered trees both join the garden */
  $('#fo-top').hidden=true;$('#fo-bot').hidden=true;
  $('#fo-rt').textContent=ok?'Your tree is fully grown':why==='quit'?'You gave up this tree':'You left Hush';
  $('#fo-rd').textContent=ok?mins+' minutes of focus. It now lives in your garden.':el<10000?'That was very short, so no tree was planted.':'It withered after '+mins+' minute'+(mins===1?'':'s')+'. It stays in your garden. Try again when you are ready.';
- $('#fo-res').hidden=false;if(ok)bell()}
-function fClose(){$('#fo').hidden=true;cancelAnimationFrame(FOC.raf);focusOn=0;sync();focusOpen()}
+ $('#fo-res').hidden=false;if(ok)fChime()}
+function fClose(){fHush();$('#fo').hidden=true;cancelAnimationFrame(FOC.raf);focusOn=0;sync();focusOpen()}
 function fQuitOpen(){if(!FOC.on)return;$('#fq-in').value='';$('#fq-yes').disabled=true;if(!$('#fq').open)$('#fq').showModal()}
 $('#f-go').onclick=fStart;$('#fo-quit').onclick=fQuitOpen;$('#fo-sup').onclick=()=>support();
 $('#fq-in').oninput=()=>{$('#fq-yes').disabled=fNorm($('#fq-in').value)!==FQ}; /* only the exact phrase unlocks the Leave button */
@@ -53,7 +59,7 @@ $('#fq-yes').onclick=()=>{if(fNorm($('#fq-in').value)===FQ)fEnd(false,'quit')};
 $('#fq-no').onclick=()=>$('#fq').close();
 $('#fo-ok').onclick=fClose;$('#fo-gd').onclick=()=>{fClose();go('garden')};
 $('#fq-ph').textContent=FQ;
-document.addEventListener('visibilitychange',()=>{if(!FOC.on)return;if(document.hidden)FOC.away=Date.now();else if(FOC.away){const gap=(Date.now()-FOC.away)/1000;FOC.away=0;if(gap>FGRACE)fEnd(false,'left');else $('#fo-m').textContent='Welcome back. Your tree waited.'}});
+document.addEventListener('visibilitychange',()=>{if(!FOC.on)return;if(document.hidden)FOC.away=Date.now();else if(FOC.away){fWake();const gap=(Date.now()-FOC.away)/1000;FOC.away=0;if(gap>FGRACE)fEnd(false,'left');else $('#fo-m').textContent='Welcome back. Your tree waited.'}});
 addEventListener('beforeunload',e=>{if(FOC.on){e.preventDefault();e.returnValue=''}});
 addEventListener('resize',()=>{if(!$('#fo').hidden)fSize()});
 

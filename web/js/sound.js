@@ -32,4 +32,4 @@ function xloop(src,at,xf){const P=[new Audio(src),new Audio(src)];let i=0,live=0
    if(t>=at){if(b.paused){b.currentTime=0;b.play().catch(()=>{})}const k=Math.min(1,(t-at)/xf);a.volume=v*(1-k);b.volume=v*k;if(k>=1){a.pause();i=1-i}}else a.volume=v},
   stop(){live=0;P.forEach(p=>{p.pause();p.currentTime=0})}}}
 /* a soft three-note bell when a focus tree is fully grown */
-function bell(){const a=A(),t=a.currentTime;[[784,0],[1175,.18],[1568,.36]].forEach(([f,dl])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+dl);g.gain.exponentialRampToValueAtTime(.14,t+dl+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dl+1.8);o.connect(g);g.connect(OUT);o.start(t+dl);o.stop(t+dl+1.9)})}
+function bell(v=.14){const a=A(),t=a.currentTime;[[784,0],[1175,.18],[1568,.36]].forEach(([f,dl])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+dl);g.gain.exponentialRampToValueAtTime(v,t+dl+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dl+1.8);o.connect(g);g.connect(OUT);o.start(t+dl);o.stop(t+dl+1.9)})}
